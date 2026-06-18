@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطبخ الملكة - مساعد الطبخ الذكي</title>
+    <style>
+        /* ألوان فخمة: أسود ملكي، ذهبي، وأرجواني داكن */
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1a1a1a;
+            --accent-gold: #d4af37;
+            --accent-purple: #3a1f5d;
+            --text-color: #f5f5f5;
+            --text-muted: #b3b3b3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--accent-purple), #1f1133);
+            border-bottom: 3px solid var(--accent-gold);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        header h1 {
+            color: var(--accent-gold);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .card h2 {
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--accent-purple);
+            padding-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #252525;
+            border: 1px solid #3d3d3d;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: var(--accent-gold);
+            outline: none;
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, var(--accent-gold), #aa8413);
+            color: #121212;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-purple {
+            background: linear-gradient(90deg, var(--accent-purple), #522d80);
+            color: white;
+        }
+
+        /* استايل عرض الطبخات */
+        .recipe-list, .results-list {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .recipe-item {
+            background-color: #222;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-right: 4px solid var(--accent-gold);
+        }
+
+        .recipe-item h3 {
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        .recipe-meta {
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            margin-bottom: 5px;
+        }
+
+        .recipe-ingredients {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .no-recipes {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>مطبخ المَلكة</h1>
+        <p>أدخلي ما في ثلاجتكِ.. ودعي السحر يختار طبخة اليوم!</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- القسم الأول: إضافة وتخزين الأطباق -->
+        <div class="card">
+            <h2>✨ إضافة طبخة جديدة للمطبخ</h2>
+            <form id="add-recipe-form">
+                <label for="recipe-name">اسم الطبخة:</label>
+                <input type="text" id="recipe-name" placeholder="مثال: مقلوبة، مكرونة بالبشاميل..." required>
+
+                <label for="recipe-ingredients">المكونات أساسية (افصلي بينها بفاصلة أو حرف وـ):</label>
+                <input type="text" id="recipe-ingredients" placeholder="مثال: أرز، دجاج، باذنجان، بطاطس" required>
+
+                <label for="recipe-time">متوسط الوقت المتوقع (بالدقائق):</label>
+                <input type="number" id="recipe-time" placeholder="مثال: 45" min="1" required>
+
+                <button type="submit" class="btn">حفظ الطبخة في الذاكرة</button>
+            </form>
+
+            <h3 style="margin-top: 30px; color: var(--accent-gold);">📋 الأطباق المخزنة حالياً</h3>
+            <div class="recipe-list" id="saved-recipes">
+                <!-- ستظهر الطبخات المخزنة هنا -->
+                <p class="no-recipes">لا توجد طبخات مخزنة بعد.</p>
+            </div>
+        </div>
+
+        <!-- القسم الثاني: البحث بالمكونات المتاحة -->
+        <div class="card" style="border-color: var(--accent-purple);">
+            <h2>🔍 ماذا يمكنني أن أطبخ الآن؟</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">اكتبي المكونات المتوفرة لديكِ في المطبخ حالياً وسنقوم بفلترة الأطباق المناسبة لكِ.</p>
+            
+            <label for="available-ingredients">المكونات المتاحة لديكِ الآن (افصلي بينها بفاصلة):</label>
+            <input type="text" id="available-ingredients" placeholder="مثال: أرز، دجاج">
+
+            <button type="button" id="search-btn" class="btn btn-purple">ابحثي عن الطبخة المناسبة</button>
+
+            <h3 style="margin-top: 30px; color: var(--accent-gold);">💡 اقتراحات طبخة اليوم:</h3>
+            <div class="results-list" id="search-results">
+                <p class="no-recipes">ادخلي المكونات المتاحة واضغطي بحث لرؤية الاقتراحات.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // مصفوفة افتراضية لبعض الأطباق لتسهيل التجربة فور تشغيل الموقع
+        let recipes = [
+            { name: "مقلوبة دجاج", ingredients: ["أرز", "دجاج", "باذنجان", "بطاطس"], time: 60 },
+            { name: "شوربة لسان عصفور", ingredients: ["لسان عصفور", "شوربة", "سمن"], time: 20 },
+            { name: "صينية بطاطس بالفراخ", ingredients: ["بطاطس", "دجاج", "طماطم", "بصل"], time: 50 }
+        ];
+
+        // تحديث عرض الأطباق المخزنة
+        function displaySavedRecipes() {
+            const listContainer = document.getElementById('saved-recipes');
+            if (recipes.length === 0) {
+                listContainer.innerHTML = '<p class="no-recipes">لا توجد طبخات مخزنة بعد.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            recipes.forEach(recipe => {
+                const item = document.createElement('div');
+                item.className = 'recipe-item';
+                item.innerHTML = `
+                    <h3>${recipe.name}</h3>
+                    <div class="recipe-meta">⏱️ الوقت المقدر: ${recipe.time} دقيقة</div>
+                    <div class="recipe-ingredients">🍅 المكونات: ${recipe.ingredients.join('، ')}</div>
+                `;
+                listContainer.appendChild(item);
+            });
+        }
+
+        // معالجة إضافة طبق جديد
+        document.getElementById('add-recipe-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('recipe-name').value.trim();
+            const ingredientsText = document.getElementById('recipe-ingredients').value;
+            const time = document.getElementById('recipe-time').value;
+
+            // تنظيف المكونات وتحويلها لمصفوفة كلمات
+            const ingredients = ingredientsText.split(/[،,و]\s*/).map(i => i.trim()).filter(i => i !== "");
+
+            if(name && ingredients.length > 0 && time) {
+                recipes.push({ name, ingredients, time });
+                displaySavedRecipes();
+                this.reset();
+                alert('تم حفظ الطبخة بنجاح في مطبخكِ الخاص!');
+            }
+        });
+
+        // معالجة البحث عن الطبخة المناسبة بناءً على المكونات المتاحة
+        document.getElementById('search-btn').addEventListener('click', function() {
+            const availableText = document.getElementById('available-ingredients').value;
+            const availableIngredients = availableText.split(/[،,و]\s*/).map(i => i.trim().toLowerCase()).filter(i => i !== "");
+
+            const resultsContainer = document.getElementById('search-results');
+            
+            if (availableIngredients.length === 0) {
+                resultsContainer.innerHTML = '<p class="no-recipes" style="color:#ff6b6b;">يرجى إدخال بعض المكونات المتوفرة أولاً لتبدأ عملية البحث!</p>';
+                return;
+            }
+
+            // فلترة الأطباق: تظهر الطبخة إذا كانت تحتوي على الأقل على مكون واحد أو أكثر من المكونات المتاحة
+            // أو يمكنك تعديلها لتظهر فقط إذا كانت كل المكونات متوفرة. حالياً هي مرنة (تظهر ما يمكن عمله جزئياً أو كلياً)
+            const matchedRecipes = recipes.filter(recipe => {
+                return recipe.ingredients.some(reqIng => 
+                    availableIngredients.some(avIng => reqIng.toLowerCase().includes(avIng) || avIng.includes(reqIng.toLowerCase()))
+                );
+            });
+
+            if (matchedRecipes.length === 0) {
+                resultsContainer.innerHTML = '<p class="no-recipes">للاأسف، لم نجد طبخات في الذاكرة تطابق هذه المكونات. جربي إضافة أطباق جديدة أولاً!</p>';
+            } else {
+                resultsContainer.innerHTML = '';
+                matchedRecipes.forEach(recipe => {
+                    // حساب كم مكون متوفر من مكونات الطبخة الأصلية
+                    const matchCount = recipe.ingredients.filter(reqIng => 
+                        availableIngredients.some(avIng => reqIng.toLowerCase().includes(avIng))
+                    ).length;
+
+                    const item = document.createElement('div');
+                    item.className = 'recipe-item';
+                    item.style.borderRightColor = 'var(--accent-purple)';
+                    item.innerHTML = `
+                        <h3>${recipe.name}</h3>
+                        <div class="recipe-meta">⏱️ الوقت المقدر: ${recipe.time} دقيقة | طابقنا ${matchCount} من أصل ${recipe.ingredients.length} مكونات</div>
+                        <div class="recipe-ingredients">🍅 المكونات المطلوبة: ${recipe.ingredients.join('، ')}</div>
+                    `;
+                    resultsContainer.appendChild(item);
+                });
+            }
+        });
+
+        // تشغيل العرض الأولي عند فتح الصفحة
+        displaySavedRecipes();
+    </script>
+</body>
+</html>
